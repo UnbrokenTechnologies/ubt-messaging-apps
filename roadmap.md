@@ -12,8 +12,8 @@ Delivery rule from the spec: stop for user approval after each phase.
 - [x] Landing page, /auth email-OTP flow, authenticated shell (inbox, profile & privacy, admin console)
 - [x] E2EE disclosure enforced in copy (never claim E2EE until audited implementation)
 - [x] Route + rule tests (src/test/phase1-rules.test.ts)
-- [ ] RLS negative/positive probes against live DB (run during verification)
-- [ ] First super_admin grant — needs the user's registered email
+- [x] RLS negative/positive probes against live DB (member visibility, non-member denial, insert denial, audit restriction, no admin message policy) — passed
+- [ ] First super_admin grant — needs the user to sign up once, then tell me the email
 
 ## Phase 2 — 1:1 messaging (awaiting approval of Phase 1)
 - Conversation creation RPC (idempotent, direct pair uniqueness), chat request → accept flow
