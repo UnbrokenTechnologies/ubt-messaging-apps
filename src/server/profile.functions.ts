@@ -35,11 +35,15 @@ export const updateMyProfile = createServerFn({ method: "POST" })
       .select("suspended_at")
       .eq("id", userId)
       .maybeSingle();
-    if (current?.suspended_at) {
+    if (current && current["suspended_at"]) {
       return { ok: false as const, error: "This account is suspended. Contact support to appeal." };
     }
 
-    const patch: Record<string, unknown> = {};
+    const patch: {
+      username?: string;
+      display_name?: string;
+      bio?: string;
+    } = {};
     if (data.username !== undefined) {
       const username = normalizeUsername(data.username);
       if (!USERNAME_PATTERN.test(username)) {
@@ -80,7 +84,12 @@ export const updateMyPreferences = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const patch: Record<string, unknown> = {};
+    const patch: {
+      read_receipts_enabled?: boolean;
+      story_receipts_enabled?: boolean;
+      last_seen_visibility?: LastSeenVisibility;
+      default_story_audience?: StoryAudience;
+    } = {};
     if (data.readReceipts !== undefined) patch.read_receipts_enabled = data.readReceipts;
     if (data.storyReceipts !== undefined) patch.story_receipts_enabled = data.storyReceipts;
     if (data.lastSeenVisibility !== undefined) patch.last_seen_visibility = data.lastSeenVisibility;
