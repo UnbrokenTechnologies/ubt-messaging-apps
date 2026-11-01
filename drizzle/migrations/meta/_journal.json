@@ -22,6 +22,13 @@
       "when": 1793550998340,
       "tag": "0002_phase2_messaging_rpcs_realtime_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793551064059,
+      "tag": "0003_phase3_admin_policies_consent",
+      "breakpoints": true
     }
   ]
 }

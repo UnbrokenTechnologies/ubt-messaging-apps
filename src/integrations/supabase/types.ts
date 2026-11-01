@@ -453,6 +453,7 @@ export type Database = {
           expires_at: string | null
           height: number | null
           id: string
+          media_kind: string | null
           object_path: string
           owner_id: string
           sha256_ciphertext: string | null
@@ -470,6 +471,7 @@ export type Database = {
           expires_at?: string | null
           height?: number | null
           id?: string
+          media_kind?: string | null
           object_path: string
           owner_id: string
           sha256_ciphertext?: string | null
@@ -487,6 +489,7 @@ export type Database = {
           expires_at?: string | null
           height?: number | null
           id?: string
+          media_kind?: string | null
           object_path?: string
           owner_id?: string
           sha256_ciphertext?: string | null
@@ -1360,6 +1363,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_chat_request: { Args: { _request_id: string }; Returns: undefined }
       add_group_member: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: undefined
