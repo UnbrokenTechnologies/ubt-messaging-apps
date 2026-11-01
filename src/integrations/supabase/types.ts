@@ -453,6 +453,7 @@ export type Database = {
           expires_at: string | null
           height: number | null
           id: string
+          media_kind: string | null
           object_path: string
           owner_id: string
           sha256_ciphertext: string | null
@@ -470,6 +471,7 @@ export type Database = {
           expires_at?: string | null
           height?: number | null
           id?: string
+          media_kind?: string | null
           object_path: string
           owner_id: string
           sha256_ciphertext?: string | null
@@ -487,6 +489,7 @@ export type Database = {
           expires_at?: string | null
           height?: number | null
           id?: string
+          media_kind?: string | null
           object_path?: string
           owner_id?: string
           sha256_ciphertext?: string | null
@@ -1360,6 +1363,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_chat_request: { Args: { _request_id: string }; Returns: undefined }
+      add_group_member: {
+        Args: { _conversation_id: string; _user_id: string }
+        Returns: undefined
+      }
       can_access_media: {
         Args: { _media_object_id: string; _user_id: string }
         Returns: boolean
@@ -1367,6 +1375,27 @@ export type Database = {
       can_view_story: {
         Args: { _story_id: string; _user_id: string }
         Returns: boolean
+      }
+      consume_rate_limit: {
+        Args: { _max: number; _scope: string }
+        Returns: boolean
+      }
+      create_direct_conversation: {
+        Args: { _other_user: string }
+        Returns: string
+      }
+      create_group: {
+        Args: { _members: string[]; _title: string }
+        Returns: string
+      }
+      create_group_invite: {
+        Args: {
+          _conversation_id: string
+          _expires_at: string
+          _max_uses: number
+          _token_hash: string
+        }
+        Returns: undefined
       }
       has_any_admin_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
@@ -1380,6 +1409,7 @@ export type Database = {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
       }
+      join_group_by_invite: { Args: { _token: string }; Returns: string }
     }
     Enums: {
       admin_role_code:
