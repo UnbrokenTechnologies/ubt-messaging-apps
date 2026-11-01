@@ -1,0 +1,65 @@
+-- Architecture reference: schema contract, NOT an executable production migration.
+-- Implement constraints, RLS policies, grants, triggers, RPCs and indexes in reviewed migrations.
+-- Every table containing private data MUST have RLS enabled before client access.
+-- IDs UUID unless specified; timestamps timestamptz; encrypted payloads bytea or ciphertext text.
+
+-- identity
+-- profiles(id PK references auth.users, username UNIQUE, display_name, avatar_object_id, bio, created_at, updated_at, suspended_at)
+-- user_preferences(user_id PK, last_seen_visibility, read_receipts_enabled, story_receipts_enabled, default_story_audience, notification_preferences jsonb)
+-- devices(id PK, user_id FK, device_label, identity_public_key, signed_prekey, signed_prekey_signature, created_at, last_seen_at, revoked_at)
+-- device_one_time_prekeys(id PK, device_id FK, key_id, public_key, consumed_at, UNIQUE(device_id,key_id))
+-- device_verifications(id PK, verifier_device_id FK, verified_device_id FK, verified_at)
+-- sessions_audit(id PK, user_id FK, device_id FK, event_type, ip_hash, created_at)
+-- contacts(id PK, owner_id FK, contact_user_id FK, alias, created_at, UNIQUE(owner_id,contact_user_id))
+-- blocks(blocker_id FK, blocked_id FK, created_at, PRIMARY KEY(blocker_id,blocked_id))
+-- chat_requests(id PK, requester_id FK, recipient_id FK, state, created_at, decided_at)
+
+-- messaging
+-- conversations(id PK, kind CHECK kind IN ('direct','group'), title_ciphertext, avatar_object_id, created_by FK, created_at, updated_at)
+-- direct_conversation_pairs(conversation_id PK FK, user_low_id FK, user_high_id FK, UNIQUE(user_low_id,user_high_id), CHECK(user_low_id < user_high_id))
+-- conversation_members(conversation_id FK, user_id FK, role, joined_at, left_at, muted_until, archived_at, last_read_message_id, PRIMARY KEY(conversation_id,user_id))
+-- conversation_invites(id PK, conversation_id FK, created_by FK, token_hash UNIQUE, expires_at, max_uses, uses_count, revoked_at)
+-- messages(id PK, conversation_id FK, sender_id FK, sender_device_id FK, client_nonce, kind, ciphertext, protocol_version, reply_to_id FK, created_at, edited_at, deleted_at, expires_at, UNIQUE(sender_device_id,client_nonce))
+-- message_recipient_envelopes(message_id FK, recipient_device_id FK, encrypted_key_envelope, PRIMARY KEY(message_id,recipient_device_id))
+-- message_receipts(message_id FK, recipient_user_id FK, delivered_at, read_at, PRIMARY KEY(message_id,recipient_user_id))
+-- message_reactions(message_id FK, user_id FK, reaction_ciphertext, created_at, PRIMARY KEY(message_id,user_id))
+-- message_pins(conversation_id FK, message_id FK, pinned_by FK, pinned_at, PRIMARY KEY(conversation_id,message_id))
+-- message_tombstones(message_id FK, user_id FK, hidden_at, PRIMARY KEY(message_id,user_id))
+
+-- media
+-- media_objects(id PK, owner_id FK, bucket, object_path UNIQUE, encrypted_size_bytes bigint, declared_mime, detected_ciphertext_mime, sha256_ciphertext, width, height, duration_ms, encryption_scheme, upload_state, created_at, expires_at)
+-- message_attachments(message_id FK, media_object_id FK, ordinal, encrypted_metadata, PRIMARY KEY(message_id,media_object_id))
+-- upload_sessions(id PK, owner_id FK, media_object_id FK, declared_size_bytes bigint, uploaded_bytes bigint, expires_at, finalized_at)
+-- upload_policies(id PK, media_kind, role_scope, mime_allowlist jsonb, max_bytes bigint, daily_limit bigint, enabled, updated_by FK, updated_at)
+-- storage_quotas(user_id PK FK, max_bytes bigint, used_bytes bigint, reset_at)
+
+-- status/stories
+-- stories(id PK, owner_id FK, media_object_id FK NULL, encrypted_caption, kind, duration_limit_seconds CHECK IN (10,20,30), audience_mode, created_at, expires_at, deleted_at)
+-- story_audience(story_id FK, viewer_id FK, allowed boolean, PRIMARY KEY(story_id,viewer_id))
+-- story_views(story_id FK, viewer_id FK, viewed_at, PRIMARY KEY(story_id,viewer_id))
+-- story_replies(id PK, story_id FK, message_id FK, created_at)
+
+-- admin & safety
+-- roles(id PK, code UNIQUE, description)
+-- permissions(id PK, code UNIQUE, description)
+-- role_permissions(role_id FK, permission_id FK, PRIMARY KEY(role_id,permission_id))
+-- user_roles(user_id FK, role_id FK, granted_by FK, granted_at, revoked_at, PRIMARY KEY(user_id,role_id))
+-- app_settings(key text PK, value jsonb, updated_by FK, updated_at)
+-- feature_flags(key text PK, enabled boolean, rollout_percent integer, updated_at)
+-- reports(id PK, reporter_id FK, reported_user_id FK, conversation_id FK NULL, reason, state, submitted_evidence_object_id FK NULL, created_at, resolved_at)
+-- moderation_actions(id PK, report_id FK NULL, target_user_id FK, actor_id FK, action, reason, created_at)
+-- appeals(id PK, user_id FK, moderation_action_id FK, reason, status, created_at, reviewed_at)
+-- admin_audit_events(id PK, actor_id FK, action, target_type, target_id, request_id, ip_hash, redacted_details jsonb, created_at)
+-- security_events(id PK, user_id FK NULL, category, severity, redacted_context jsonb, created_at)
+-- rate_limit_counters(scope, subject_hash, window_start, counter, PRIMARY KEY(scope,subject_hash,window_start))
+-- push_subscriptions(id PK, user_id FK, device_id FK, endpoint_ciphertext, keys_ciphertext, created_at, revoked_at)
+
+-- Implementation rules:
+-- 1. No permissive policies. Active members only can read their conversations and message ciphertext.
+-- 2. Enforce sender membership at message insert, and recipient device authorization.
+-- 3. Avoid leakage through joins, realtime subscriptions, storage URLs or RPCs.
+-- 4. Admin access to reports and metadata only; no message plaintext or secret keys.
+-- 5. Story access checks audience, blocks and expiry on every request.
+-- 6. Prevent editing security policies from the browser. Restrict admin mutations to audited server functions.
+-- 7. Protect media lifecycle with transactional quota reservation/finalization and cleanup.
+-- 8. Index messages(conversation_id,created_at DESC,id DESC), members(user_id), stories(owner_id,expires_at), reports(state,created_at).
