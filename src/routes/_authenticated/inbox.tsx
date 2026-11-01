@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { listConversations } from "@/server/conversations.functions";
+import { listConversations } from "@/lib/conversations.functions";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, MessagesSquare, Sparkles } from "lucide-react";
 

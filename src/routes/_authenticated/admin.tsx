@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { adminGetOverview } from "@/server/admin.functions";
+import { adminGetOverview } from "@/lib/admin.functions";
 import {
   Card,
   CardContent,

@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { getMyProfile, updateMyProfile, updateMyPreferences } from "@/server/profile.functions";
+import { getMyProfile, updateMyProfile, updateMyPreferences } from "@/lib/profile.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
