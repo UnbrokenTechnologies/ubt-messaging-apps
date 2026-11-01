@@ -134,12 +134,6 @@ export const sendChatRequest = createServerFn({ method: "POST" })
       .eq("id", data.recipientId)
       .maybeSingle();
     if (!target || target["suspended_at"]) return { ok: false as const, error: "That account is not available." };
-    const { data: block } = await supabase
-      .from("blocks")
-      .select("blocker_id")
-      .or(`blocker_id.eq.${userId},blocked_id.eq.${userId}`)
-      .or(`blocker_id.eq.${data.recipientId},blocked_id.eq.${data.recipientId}`)
-      .maybeSingle();
     // Precise two-way block check
     const { data: blockedRows } = await supabase
       .from("blocks")
@@ -147,7 +141,6 @@ export const sendChatRequest = createServerFn({ method: "POST" })
       .or(
         `and(blocker_id.eq.${userId},blocked_id.eq.${data.recipientId}),and(blocker_id.eq.${data.recipientId},blocked_id.eq.${userId})`,
       );
-    if (block && false) return { ok: false as const, error: "Chat unavailable." };
     if ((blockedRows ?? []).length > 0) {
       return { ok: false as const, error: "Chat is unavailable between these accounts." };
     }
