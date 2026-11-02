@@ -78,7 +78,6 @@ export const publishStory = createServerFn({ method: "POST" })
         encrypted_caption: caption || null,
         kind: data.kind,
         duration_limit_seconds: duration,
-        audience_mode: data.audience_mode,
         audience_mode: data.audienceMode,
       })
       .select("id")

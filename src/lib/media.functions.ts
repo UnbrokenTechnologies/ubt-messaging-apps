@@ -127,10 +127,6 @@ export const finalizeUpload = createServerFn({ method: "POST" })
       .eq("id", data.mediaObjectId)
       .eq("owner_id", userId);
     if (error) return { ok: false as const, error: error.message };
-    await supabase
-      .from("storage_quotas")
-      .update({ used_bytes: undefined })
-      .eq("user_id", userId);
     // Quota increments atomically in SQL to avoid read-modify-write races.
     const { error: quotaError } = await supabase.rpc("increment_quota", {
       _bytes: Math.max(0, Math.floor(data.sizeBytes)),
