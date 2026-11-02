@@ -1405,6 +1405,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_quota: { Args: { _bytes: number }; Returns: undefined }
       is_conversation_member: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
