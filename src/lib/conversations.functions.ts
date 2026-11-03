@@ -21,6 +21,8 @@ export type ConversationDetail = {
   kind: "direct" | "group";
   label: string;
   members: ConversationMember[];
+  otherUserId: string | null;
+  myUserId: string;
   createdAt: string;
 };
 
@@ -125,6 +127,7 @@ export const getConversation = createServerFn({ method: "GET" })
       kind: conv["kind"] as "direct" | "group",
       label,
       otherUserId: otherDirect,
+      myUserId: userId,
       createdAt: conv["created_at"] as string,
       members: memberRows.map((m) => ({
         userId: m.user_id,
