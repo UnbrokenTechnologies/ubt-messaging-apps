@@ -21,7 +21,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, UserRound } from "lucide-react";
+import { Loader2, UserRound, HardDrive, KeyRound } from "lucide-react";
+import { listMyDevices, revokeDevice, type DeviceSummary, type StorageUsage } from "@/lib/devices.functions";
+import { forgetDeviceKeys } from "@/lib/device-keys";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   loader: () => getMyProfile(),
@@ -206,6 +208,90 @@ function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      <DevicesCard />
     </div>
+  );
+}
+
+function DevicesCard() {
+  const [devices, setDevices] = useState<DeviceSummary[] | null>(null);
+  const [storage, setStorage] = useState<StorageUsage | null>(null);
+
+  const load = async () => {
+    const res = await listMyDevices();
+    setDevices(res.devices);
+    setStorage(res.storage);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const revoke = async (deviceId: string) => {
+    const res = await revokeDevice({ data: { deviceId } });
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Device revoked");
+    forgetDeviceKeys((await supabase.auth.getUser()).data.user?.id ?? "");
+    load();
+  };
+
+  const usedPct = storage && storage.max_bytes > 0 ? Math.min(100, Math.round((storage.used_bytes / storage.max_bytes) * 100)) : 0;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-display text-base flex items-center gap-2">
+          <KeyRound className="size-4" /> Devices & storage
+        </CardTitle>
+        <CardDescription>
+          Each browser registers its own key pair — public keys are listed here; private keys never
+          leave the browser. Keys are preparatory and not yet used for end-to-end encryption.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <ul className="space-y-2">
+          {(devices ?? []).map((d) => (
+            <li key={d.id} className="flex items-center justify-between rounded-xl border border-border px-3 py-2">
+              <div>
+                <p className="text-sm font-medium">
+                  {d.device_label} {d.revoked_at && <Badge variant="secondary">revoked</Badge>}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Key …{d.identity_public_key.slice(-12)} · added {new Date(d.created_at).toLocaleDateString()}
+                </p>
+              </div>
+              {!d.revoked_at && (
+                <Button size="sm" variant="outline" onClick={() => revoke(d.id)}>
+                  Revoke
+                </Button>
+              )}
+            </li>
+          ))}
+          {devices !== null && devices.length === 0 && (
+            <p className="text-sm text-muted-foreground">No devices registered yet — reload to register this browser.</p>
+          )}
+          {devices === null && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+        </ul>
+        {storage && (
+          <div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <HardDrive className="size-3.5" /> Storage used
+              </span>
+              <span>
+                {(storage.used_bytes / (1024 * 1024)).toFixed(1)} MB of {(storage.max_bytes / (1024 * 1024)).toFixed(0)} MB
+              </span>
+            </div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${usedPct}%` }} />
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
