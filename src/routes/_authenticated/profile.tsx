@@ -24,6 +24,8 @@ import { toast } from "sonner";
 import { Loader2, UserRound, HardDrive, KeyRound } from "lucide-react";
 import { listMyDevices, revokeDevice, type DeviceSummary, type StorageUsage } from "@/lib/devices.functions";
 import { forgetDeviceKeys } from "@/lib/device-keys";
+import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   loader: () => getMyProfile(),
