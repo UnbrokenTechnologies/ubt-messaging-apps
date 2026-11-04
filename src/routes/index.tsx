@@ -109,20 +109,23 @@ function Landing() {
             </h2>
             <ol className="mt-4 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
               <li className="rounded-lg bg-secondary px-4 py-3">
-                <span className="font-medium text-foreground">Phase 1 — now live:</span> accounts,
-                database, security rules, app shell
+                <span className="font-medium text-foreground">Live now:</span> consent-first contacts,
+                direct chats and groups with delivery/read receipts, photo/video/audio/document
+                sharing with quotas, 10/20/30-second stories, device registry and a transparent
+                admin console.
               </li>
               <li className="rounded-lg bg-secondary px-4 py-3">
-                <span className="font-medium text-foreground">Phase 2:</span> 1:1 encrypted messaging,
-                delivery and read receipts
+                <span className="font-medium text-foreground">In development:</span> end-to-end
+                encryption via an audited Signal-protocol implementation — we will not claim it
+                before an independent security review passes.
               </li>
               <li className="rounded-lg bg-secondary px-4 py-3">
-                <span className="font-medium text-foreground">Phase 3:</span> groups, media, voice
-                notes and quotas
+                <span className="font-medium text-foreground">Planned:</span> voice notes,
+                notifications and PWA polish, retention automation.
               </li>
               <li className="rounded-lg bg-secondary px-4 py-3">
-                <span className="font-medium text-foreground">Phase 4–6:</span> stories, abuse tools,
-                security audit and launch
+                <span className="font-medium text-foreground">Ongoing:</span> security audits, load
+                tests, backup drills before public launch.
               </li>
             </ol>
           </section>

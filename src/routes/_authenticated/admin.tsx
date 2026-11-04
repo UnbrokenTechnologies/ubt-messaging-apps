@@ -13,6 +13,7 @@ import {
   adminSetUploadPolicy,
   adminGrantRole,
   adminRevokeRole,
+  adminListUserRoles,
   type AdminRoleCode,
   type AdminUserRow,
   type AdminReportRow,
@@ -482,6 +483,3 @@ function AuditTab() {
     </Card>
   );
 }
-
-// Imported lazily to keep the users tab lean.
-import { adminListUserRoles } from "@/lib/admin.functions";

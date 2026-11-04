@@ -1,8 +1,11 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { ShieldCheck, MessageCircle, UserRound, Gauge, LogOut } from "lucide-react";
+import { ShieldCheck, MessageCircle, UserRound, Gauge, LogOut, UsersRound, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ensureDeviceKeys } from "@/lib/device-keys";
+import { registerDevice } from "@/lib/devices.functions";
 
 // Authenticated subtree: client-only gate (session lives in localStorage, so SSR
 // must not render this shell), redirects signed-out visitors to /auth.
@@ -19,12 +22,38 @@ export const Route = createFileRoute("/_authenticated")({
 
 const navItems = [
   { to: "/inbox", label: "Inbox", icon: MessageCircle },
+  { to: "/contacts", label: "People", icon: UsersRound },
+  { to: "/stories", label: "Stories", icon: Camera },
   { to: "/profile", label: "Profile", icon: UserRound },
   { to: "/admin", label: "Admin", icon: Gauge },
 ];
 
 function AppShell() {
   const navigate = useNavigate();
+
+  // Register this browser as a device once (public keys only; private keys stay
+  // in this browser and are documented as non-authoritative until the audited
+  // E2EE implementation arrives).
+  useEffect(() => {
+    (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const flag = `kestrel-device-registered-${user.id}`;
+      if (localStorage.getItem(flag)) return;
+      const material = await ensureDeviceKeys(user.id);
+      const res = await registerDevice({
+        data: {
+          label: /Mobi|Android/i.test(navigator.userAgent) ? "Mobile browser" : "Desktop browser",
+          identityPublicKey: material.identityPublicKey,
+          signedPrekey: material.signedPrekey,
+          signedPrekeySignature: material.signedPrekeySignature,
+        },
+      });
+      if (res.ok) localStorage.setItem(flag, "1");
+    })();
+  }, []);
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -52,9 +81,10 @@ function AppShell() {
               {label}
             </a>
           ))}
-          <div className="rounded-lg px-3 py-2.5 text-sm text-sidebar-foreground/50">
-            Stories — Phase 4
-          </div>
+          <p className="mt-4 rounded-lg bg-sidebar-accent/60 px-3 py-2.5 text-[11px] leading-relaxed text-sidebar-foreground/70">
+            Messages are protected in transit. End-to-end encryption is not yet enabled — an audited
+            implementation is required first.
+          </p>
         </nav>
         <div className="border-t border-sidebar-border p-3">
           <button
@@ -84,7 +114,7 @@ function AppShell() {
         </div>
 
         {/* Mobile bottom nav */}
-        <nav className="grid grid-cols-3 border-t border-border bg-sidebar text-sidebar-foreground md:hidden">
+        <nav className="grid grid-cols-5 border-t border-border bg-sidebar text-sidebar-foreground md:hidden">
           {navItems.map(({ to, label, icon: Icon }) => (
             <a
               key={to}
