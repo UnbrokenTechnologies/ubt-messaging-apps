@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { STORY_DURATIONS } from "@/lib/stories.functions";
 import { E2EE_DISCLOSURE } from "@/lib/validation";
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
 describe("Phase 2-5 rules", () => {
   it("routes for contacts, stories and chat exist", () => {
