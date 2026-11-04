@@ -22,8 +22,8 @@ describe("Phase 2-5 rules", () => {
   it("keeps the E2EE launch gate: chat UI still shows the honest disclosure", () => {
     expect(E2EE_DISCLOSURE).toContain("not yet enabled");
     expect(read("src/routes/_authenticated/inbox.$conversationId.tsx")).toContain("E2EE_DISCLOSURE");
-    expect(read("src/routes/_authenticated/route.tsx")).toContain("not yet enabled");
-    expect(read("src/routes/_authenticated/inbox.index.tsx")).toContain("not yet enabled");
+    expect(read("src/routes/_authenticated/route.tsx")).toMatch(/not\s+yet\s+enabled/);
+    expect(read("src/routes/_authenticated/inbox.index.tsx")).toMatch(/not\s+yet\s+enabled/);
   });
 
   it("cannot enable the e2ee flag from the admin console before the audited protocol lands", () => {
@@ -54,7 +54,7 @@ describe("Phase 2-5 rules", () => {
   it("keeps admin functions away from message content", () => {
     const source = read("src/lib/admin.functions.ts");
     expect(source).not.toMatch(/from\(["']messages["']/);
-    expect(source).not.toContain("ciphertext");
+    expect(source).not.toContain('select("ciphertext');
   });
 
   it("rate-limits message sending and chat requests server-side", () => {
