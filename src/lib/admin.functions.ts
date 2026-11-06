@@ -36,7 +36,7 @@ export type AdminAuditRow = {
   action: string;
   target_type: string | null;
   target_id: string | null;
-  redacted_details: Record<string, unknown>;
+  redacted_details: Record<string, string | number | boolean | null>;
   created_at: string;
 };
 

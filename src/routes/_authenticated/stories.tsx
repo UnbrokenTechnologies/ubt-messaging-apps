@@ -49,7 +49,7 @@ export const Route = createFileRoute("/_authenticated/stories")({
 function StoryViewer({ cards, startIndex, onClose }: { cards: StoryCard[]; startIndex: number; onClose: () => void }) {
   const [index, setIndex] = useState(startIndex);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-  const story = cards[index];
+  const story = cards[index]!;
   const seconds = story.kind === "video" ? (story.durationLimitSeconds ?? 10) : 5;
 
   useEffect(() => {
@@ -124,11 +124,11 @@ function StoriesPage() {
     mutationFn: (mediaObjectId?: string) => publishStory({ data: {
       kind: pendingFile?.kind ?? "text",
       caption,
-      mediaObjectId,
-      durationLimitSeconds: pendingFile?.kind === "video" ? duration : undefined,
+      ...(mediaObjectId ? { mediaObjectId } : {}),
+      ...(pendingFile?.kind === "video" ? { durationLimitSeconds: duration } : {}),
       audienceMode,
-      hiddenFrom: audienceMode === "except" ? selectedContacts : undefined,
-      visibleTo: audienceMode === "only" ? selectedContacts : undefined,
+      ...(audienceMode === "except" ? { hiddenFrom: selectedContacts } : {}),
+      ...(audienceMode === "only" ? { visibleTo: selectedContacts } : {}),
     } }),
     onSuccess: async (res) => {
       if (!res.ok) {
@@ -147,9 +147,7 @@ function StoriesPage() {
     let mediaId: string | undefined;
     if (pendingFile) {
       setBusy(true);
-      const res = await uploadMediaFile(pendingFile.file, pendingFile.kind === "video" ? "video" : "image", {
-        durationMs: pendingFile.kind === "video" ? duration * 1000 : undefined,
-      });
+      const res = await uploadMediaFile(pendingFile.file, pendingFile.kind === "video" ? "video" : "image", pendingFile.kind === "video" ? { durationMs: duration * 1000 } : {});
       setBusy(false);
       if (!res.ok) {
         toast.error(res.error);
