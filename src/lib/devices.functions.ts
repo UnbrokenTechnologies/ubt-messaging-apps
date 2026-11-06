@@ -37,11 +37,12 @@ export const registerDevice = createServerFn({ method: "POST" })
     (input: { label: string; identityPublicKey: string; signedPrekey: string; signedPrekeySignature: string }) => input,
   )
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     const label = data.label.trim().slice(0, 80) || "Browser device";
     const { data: device, error } = await supabase
       .from("devices")
       .insert({
+        user_id: userId,
         device_label: label,
         identity_public_key: data.identityPublicKey,
         signed_prekey: data.signedPrekey,

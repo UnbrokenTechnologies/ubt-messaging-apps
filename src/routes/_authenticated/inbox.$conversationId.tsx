@@ -204,15 +204,15 @@ function ChatPage() {
   };
 
   const sendMutation = useMutation({
-    mutationFn: (input: { content: string; attachmentMediaObjectId?: string }) =>
+    mutationFn: (input: { content: string; attachmentMediaObjectId?: string | undefined }) =>
       sendMessage({
         data: {
           conversationId,
           content: input.content,
           clientNonce: crypto.randomUUID(),
-          replyToId: replyTo?.id,
-          attachmentMediaObjectId: input.attachmentMediaObjectId,
-          expiresInHours: expiresInHours ?? undefined,
+          ...(replyTo ? { replyToId: replyTo.id } : {}),
+          ...(input.attachmentMediaObjectId ? { attachmentMediaObjectId: input.attachmentMediaObjectId } : {}),
+          ...(expiresInHours ? { expiresInHours } : {}),
         },
       }),
     onSuccess: (res) => {
